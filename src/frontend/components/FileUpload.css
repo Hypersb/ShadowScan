@@ -1,0 +1,74 @@
+.file-upload {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.upload-area {
+  border: 2px dashed rgba(99, 102, 241, 0.4);
+  border-radius: 12px;
+  padding: 40px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: rgba(99, 102, 241, 0.05);
+}
+
+.upload-area:hover {
+  border-color: rgba(99, 102, 241, 0.7);
+  background: rgba(99, 102, 241, 0.1);
+  transform: translateY(-2px);
+}
+
+.upload-area.dragging {
+  border-color: rgba(99, 102, 241, 1);
+  background: rgba(99, 102, 241, 0.15);
+  box-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
+}
+
+.upload-icon {
+  color: #6366f1;
+  margin-bottom: 10px;
+}
+
+.upload-area h3 {
+  margin-bottom: 5px;
+  color: #e2e8f0;
+}
+
+.upload-area p {
+  color: #94a3b8;
+  font-size: 0.9em;
+}
+
+.loading-bar {
+  background: rgba(30, 27, 75, 0.5);
+  border-radius: 8px;
+  padding: 20px;
+  text-align: center;
+  border: 1px solid rgba(99, 102, 241, 0.2);
+}
+
+.loader {
+  width: 40px;
+  height: 4px;
+  margin: 0 auto 10px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #6366f1 0%, transparent 100%);
+  animation: loading 2s infinite;
+}
+
+@keyframes loading {
+  0% {
+    width: 40px;
+    margin-left: 0;
+  }
+  50% {
+    width: 80px;
+    margin-left: 0;
+  }
+  100% {
+    width: 40px;
+    margin-left: 40px;
+  }
+}

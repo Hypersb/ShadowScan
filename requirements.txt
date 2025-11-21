@@ -1,0 +1,6 @@
+# Log Analysis Tool - Dependencies
+# No external dependencies required - uses only Python standard library
+# Python version: 3.7 or higher
+
+# Optional for development/testing
+pytest>=6.0.0  # For running unit tests

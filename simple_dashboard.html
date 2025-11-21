@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShadowScan - Log Analysis Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px;
+            background: rgba(99, 102, 241, 0.1);
+            border-radius: 12px;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+        }
+        
+        h1 {
+            color: #6366f1;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
+        }
+        
+        .subtitle {
+            color: #cbd5e1;
+            font-size: 1.1em;
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .card {
+            background: rgba(30, 27, 75, 0.8);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 12px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            border-color: rgba(99, 102, 241, 0.6);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.2);
+        }
+        
+        .card-title {
+            color: #6366f1;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+            opacity: 0.8;
+        }
+        
+        .card-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #fff;
+            margin-bottom: 10px;
+        }
+        
+        .card-label {
+            color: #94a3b8;
+            font-size: 0.9em;
+        }
+        
+        .buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.4);
+        }
+        
+        button:active {
+            transform: scale(0.98);
+        }
+        
+        .upload-area {
+            background: rgba(30, 27, 75, 0.8);
+            border: 2px dashed rgba(99, 102, 241, 0.5);
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 30px;
+        }
+        
+        .upload-area:hover {
+            border-color: rgba(99, 102, 241, 0.8);
+            background: rgba(30, 27, 75, 0.95);
+        }
+        
+        .upload-text {
+            color: #cbd5e1;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+        
+        #fileInput {
+            display: none;
+        }
+        
+        .results {
+            background: rgba(30, 27, 75, 0.8);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 12px;
+            padding: 30px;
+            margin-top: 30px;
+        }
+        
+        .results h2 {
+            color: #6366f1;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+        
+        .threat-item {
+            background: rgba(15, 23, 42, 0.6);
+            padding: 15px;
+            margin-bottom: 12px;
+            border-radius: 8px;
+            border-left: 4px solid #6366f1;
+        }
+        
+        .threat-title {
+            color: #6366f1;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .threat-details {
+            color: #cbd5e1;
+            font-size: 0.95em;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #6366f1;
+        }
+        
+        .spinner {
+            border: 3px solid rgba(99, 102, 241, 0.2);
+            border-top: 3px solid #6366f1;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 10px auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.5);
+            color: #fca5a5;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+        
+        .success {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.5);
+            color: #86efac;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+        
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .buttons {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🛡️ ShadowScan</h1>
+            <p class="subtitle">Log Analysis & Threat Detection</p>
+        </header>
+        
+        <div class="dashboard">
+            <div class="card">
+                <div class="card-title">📊 Total Analyses</div>
+                <div class="card-value" id="totalAnalyses">0</div>
+                <div class="card-label">analyses completed</div>
+            </div>
+            
+            <div class="card">
+                <div class="card-title">⚠️ Threats Detected</div>
+                <div class="card-value" id="totalThreats">0</div>
+                <div class="card-label">suspicious activities</div>
+            </div>
+            
+            <div class="card">
+                <div class="card-title">🎯 Risk Score</div>
+                <div class="card-value" id="avgRisk">0</div>
+                <div class="card-label">average severity</div>
+            </div>
+        </div>
+        
+        <div class="buttons">
+            <button onclick="analyzeAuthLog()">🔐 Analyze Auth Log</button>
+            <button onclick="analyzeNginxLog()">🌐 Analyze Nginx Log</button>
+            <button onclick="uploadFile()">📤 Upload Log File</button>
+            <button onclick="clearResults()">🔄 Clear Results</button>
+        </div>
+        
+        <div class="upload-area" onclick="uploadFile()" id="uploadArea">
+            <div class="upload-text">📁 Drag & drop log file here or click to upload</div>
+            <input type="file" id="fileInput" accept=".log" onchange="handleFileUpload(event)">
+        </div>
+        
+        <div id="results"></div>
+    </div>
+    
+    <script>
+        // Sample data for demonstration
+        const sampleAuthAnalysis = {
+            failed_logins: {
+                'admin': 7,
+                'test': 5,
+                'oracle': 5,
+                'mysql': 4,
+                'postgres': 3,
+                'root': 2
+            },
+            http_404_errors: {},
+            high_frequency_ips: {},
+            suspicious_user_agents: {}
+        };
+        
+        const sampleNginxAnalysis = {
+            failed_logins: {},
+            http_404_errors: {
+                '192.168.1.200': 5,
+                '192.168.1.201': 4,
+                '192.168.1.202': 4
+            },
+            high_frequency_ips: {},
+            suspicious_user_agents: {
+                'sqlmap/1.8.2': 5,
+                'curl/7.64.1': 5,
+                'nikto/2.1.6': 5,
+                'python-requests/2.25.1': 5,
+                'wget/1.20.3': 5,
+                'Java/11.0.8': 3
+            }
+        };
+        
+        let analysisCount = 0;
+        let totalThreats = 0;
+        
+        function displayResults(analysis, logType) {
+            let html = `
+                <div class="results">
+                    <h2>📊 Analysis Results - ${logType}</h2>
+            `;
+            
+            let threatCount = 0;
+            
+            // Failed logins
+            if (Object.keys(analysis.failed_logins).length > 0) {
+                html += '<div class="threat-item"><div class="threat-title">🔴 Failed Login Attempts</div>';
+                html += '<div class="threat-details">';
+                for (const [user, count] of Object.entries(analysis.failed_logins)) {
+                    html += `• <strong>${user}</strong>: ${count} attempts<br>`;
+                    threatCount++;
+                }
+                html += '</div></div>';
+            }
+            
+            // 404 Errors
+            if (Object.keys(analysis.http_404_errors).length > 0) {
+                html += '<div class="threat-item"><div class="threat-title">🟡 HTTP 404 Errors</div>';
+                html += '<div class="threat-details">';
+                for (const [ip, count] of Object.entries(analysis.http_404_errors)) {
+                    html += `• <strong>${ip}</strong>: ${count} errors<br>`;
+                    threatCount++;
+                }
+                html += '</div></div>';
+            }
+            
+            // Suspicious Agents
+            if (Object.keys(analysis.suspicious_user_agents).length > 0) {
+                html += '<div class="threat-item"><div class="threat-title">🟣 Suspicious User Agents</div>';
+                html += '<div class="threat-details">';
+                for (const [agent, count] of Object.entries(analysis.suspicious_user_agents)) {
+                    html += `• <strong>${agent}</strong>: ${count} requests<br>`;
+                    threatCount++;
+                }
+                html += '</div></div>';
+            }
+            
+            if (threatCount === 0) {
+                html += '<div class="success">✅ No suspicious activity detected</div>';
+            } else {
+                html += `<div class="success">Analysis complete - ${threatCount} threat indicators found</div>`;
+            }
+            
+            html += '</div>';
+            
+            document.getElementById('results').innerHTML = html;
+            
+            // Update stats
+            analysisCount++;
+            totalThreats += threatCount;
+            document.getElementById('totalAnalyses').textContent = analysisCount;
+            document.getElementById('totalThreats').textContent = totalThreats;
+            document.getElementById('avgRisk').textContent = Math.round(totalThreats / analysisCount);
+        }
+        
+        function analyzeAuthLog() {
+            displayResults(sampleAuthAnalysis, 'SSH Authentication Log');
+        }
+        
+        function analyzeNginxLog() {
+            displayResults(sampleNginxAnalysis, 'Nginx Access Log');
+        }
+        
+        function uploadFile() {
+            document.getElementById('fileInput').click();
+        }
+        
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            document.getElementById('results').innerHTML = '<div class="loading"><div class="spinner"></div>Processing file...</div>';
+            
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const content = e.target.result;
+                const logType = content.includes('sshd') ? 'SSH Auth Log' : 'Web Server Log';
+                
+                // Simple analysis
+                const failedLogins = (content.match(/Failed password/g) || []).length;
+                const errors404 = (content.match(/404/g) || []).length;
+                const suspiciousAgents = (content.match(/sqlmap|nikto|nmap|curl|wget/gi) || []).length;
+                
+                const analysis = {
+                    failed_logins: failedLogins > 0 ? { 'detected': failedLogins } : {},
+                    http_404_errors: errors404 > 0 ? { 'detected': errors404 } : {},
+                    suspicious_user_agents: suspiciousAgents > 0 ? { 'detected': suspiciousAgents } : {}
+                };
+                
+                displayResults(analysis, `Custom Log (${file.name})`);
+            };
+            reader.readAsText(file);
+        }
+        
+        function clearResults() {
+            document.getElementById('results').innerHTML = '';
+            analysisCount = 0;
+            totalThreats = 0;
+            document.getElementById('totalAnalyses').textContent = '0';
+            document.getElementById('totalThreats').textContent = '0';
+            document.getElementById('avgRisk').textContent = '0';
+        }
+    </script>
+</body>
+</html>
